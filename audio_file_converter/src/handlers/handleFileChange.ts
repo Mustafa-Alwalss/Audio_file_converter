@@ -1,15 +1,16 @@
-import React from "react";
+import type React from "react";
 import supportedFormatsChecker from "../utils/supportedFormatsChecker";
 import sizeLimitChecker from "../utils/sizeLimitChecker";
 import errorTypeHandler from "../utils/errorTypes";
 import fileSignaturesChekcer from "../utils/fileSignatureChecker";
 
+// SHARED BY THE CLICK-TO-BROWSE INPUT AND DRAG & DROP, SO A DROPPED FILE PASSES THE SAME CHECKS.
 export default async function handleFileChange(
-  event: React.ChangeEvent<HTMLInputElement>,
+  THE_FILE: File | undefined,
   setFile: React.Dispatch<React.SetStateAction<File | undefined>>,
   setErrorCode: React.Dispatch<React.SetStateAction<number>>
-) {
-  const THE_FILE: File = event.target.files?.[0]!;
+): Promise<void> {
+  if (!THE_FILE) return;
 
   const FILE_SIGNATURE: boolean = await fileSignaturesChekcer(
     THE_FILE,
@@ -21,12 +22,7 @@ export default async function handleFileChange(
   const SIZE: boolean = sizeLimitChecker(THE_FILE);
 
   // CHECK IF EVERYTHING IS OKAY.
-  if (
-    THE_FILE !== undefined &&
-    FORMAT === true &&
-    FILE_SIGNATURE === true &&
-    SIZE === true
-  ) {
+  if (FORMAT === true && FILE_SIGNATURE === true && SIZE === true) {
     setFile(THE_FILE);
   }
   // SET THE ERROR CODE IF SOMETHING IS WRONG.

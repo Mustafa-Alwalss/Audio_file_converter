@@ -2,10 +2,17 @@ import express, { Express, Request, Response } from "express";
 import router from "./routes/routes";
 import cors, { CorsOptions } from "cors";
 import dotenv from "dotenv";
+import fs from "fs";
+import path from "path";
 dotenv.config();
 const app: Express = express();
 
-// MIDDLEWARES
+// MULTER AND FFMPEG WRITE INTO THESE FOLDERS, SO THEY MUST EXIST BEFORE LISTENING.
+const PUBLIC_DIR = path.join(__dirname, "../public");
+for (const DIR of ["uploads", "output"]) {
+  fs.mkdirSync(path.join(PUBLIC_DIR, DIR), { recursive: true });
+}
+
 
 // CORS
 // -OPTIONS 

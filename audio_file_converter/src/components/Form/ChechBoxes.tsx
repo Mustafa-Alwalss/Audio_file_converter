@@ -1,92 +1,63 @@
-import React, { useEffect, useRef } from "react";
-import { Container, Form } from "react-bootstrap";
+import useTranslation from "../../hooks/useTranslation";
+
+const FORMATS = ["aac", "mp3", "ogg", "wav"];
 
 interface Props {
   file: File | undefined;
+  userChoose: string | undefined;
   setUserChoose: React.Dispatch<React.SetStateAction<string | undefined>>;
+  locked: boolean;
 }
-const ChechBoxes: React.FC<Props> = ({ file, setUserChoose }) => {
-  // REFERENCES TO <Form.Check> ELEMENTS
-  const RADIO_BOXES = [
-    useRef<HTMLInputElement>(null),
-    useRef<HTMLInputElement>(null),
-    useRef<HTMLInputElement>(null),
-    useRef<HTMLInputElement>(null),
-  ];
 
-  useEffect(() => {
-    // IF THE USER CHOOSES A FORMAT AND CHANGES THE FILE, THE CHECK MARK WILL REMAIN AND THE "userChoose" STATE WILL REMAIN TO THE PREVIOUS CHOOCE. WITH THIS EVERYTHING IS RESET.
-    RADIO_BOXES.forEach((ref) => {
-      if (ref.current) {
-        ref.current.checked = false;
-        setUserChoose(undefined);
-      }
-    });
-  }, [file]);
+export default function ChechBoxes({
+  file,
+  userChoose,
+  setUserChoose,
+  locked,
+}: Props) {
+  const { t } = useTranslation();
+  const current = file
+    ? file.name.slice(file.name.lastIndexOf(".") + 1).toLowerCase()
+    : undefined;
 
   return (
-    <Form.Group className="m-5">
-      {file ? (
-        <Container>
-          <Form.Check
-            ref={RADIO_BOXES[0]}
-            disabled={file?.name.slice(file?.name.lastIndexOf(".")) === ".aac"}
-            inline
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setUserChoose(e.target.value)
-            }
-            label="aac"
-            value={"aac"}
-            name="userChoose"
-            type={"radio"}
-          />
-          <Form.Check
-            ref={RADIO_BOXES[1]}
-            disabled={file?.name.slice(file?.name.lastIndexOf(".")) === ".mp3"}
-            inline
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setUserChoose(e.target.value)
-            }
-            label="mp3"
-            value={"mp3"}
-            name="userChoose"
-            type={"radio"}
-          />
-          <Form.Check
-            ref={RADIO_BOXES[2]}
-            disabled={file?.name.slice(file?.name.lastIndexOf(".")) === ".ogg"}
-            inline
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setUserChoose(e.target.value)
-            }
-            label="ogg"
-            value={"ogg"}
-            name="userChoose"
-            type={"radio"}
-          />
-          <Form.Check
-            ref={RADIO_BOXES[3]}
-            disabled={file?.name.slice(file?.name.lastIndexOf(".")) === ".wav"}
-            inline
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-              setUserChoose(e.target.value)
-            }
-            label="wav"
-            value={"wav"}
-            name="userChoose"
-            type={"radio"}
-          />
-        </Container>
-      ) : (
-        <Container>
-          <Form.Check disabled inline label="aac" type={"radio"} />
-          <Form.Check disabled inline label="mp3" type={"radio"} />
-          <Form.Check disabled inline label="ogg" type={"radio"} />
-          <Form.Check disabled inline label="wav" type={"radio"} />
-        </Container>
-      )}
-    </Form.Group>
-  );
-};
+    <fieldset
+      disabled={!file || locked}
+      className="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm w-full"
+    >
+      <legend className="sr-only">{t("format.legend")}</legend>
+      {FORMATS.map((format) => {
+        const isCurrent = format === current;
+        const selected = userChoose === format;
+        const disabled = !file || locked || isCurrent;
 
-export default ChechBoxes;
+        const stateClass = !file || locked
+          ? "border-dark-outline-variant bg-dark-surface-container-low text-dark-outline cursor-not-allowed"
+          : isCurrent
+            ? "border-dark-outline-variant bg-dark-surface-container-low text-dark-outline cursor-not-allowed"
+            : selected
+              ? "border-accent bg-accent-tint text-dark-primary cursor-pointer"
+              : "border-dark-outline-variant bg-dark-surface-container-high text-dark-on-surface hover:border-dark-primary cursor-pointer";
+
+        return (
+          <label
+            key={format}
+            title={isCurrent ? t("format.current") : undefined}
+            className={`flex items-center justify-center px-gutter-md py-gutter-sm rounded-md border font-label text-label-md uppercase transition-colors duration-150 ease-state-change ${stateClass}`}
+          >
+            <input
+              type="radio"
+              name="format"
+              value={format}
+              disabled={disabled}
+              checked={selected}
+              onChange={() => setUserChoose(format)}
+              className="sr-only"
+            />
+            <span>{format}</span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}

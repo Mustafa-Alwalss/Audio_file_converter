@@ -1,4 +1,4 @@
-import { Router, Response, Request } from "express";
+import { Router, Response, Request, RequestHandler } from "express";
 import multer from "multer";
 import path from "path";
 import fileConversionHandler from "../handlers/fileConversionHandler";
@@ -26,84 +26,35 @@ router.get("/", (rq: Request, rs: Response) => {
   rs.send("this is the home page");
 });
 
-// AAC
-router.post("/aac", M.single("FILE"), (rq: Request, rs: Response) => {
-  const THE_FILE = rq.file;
-  try {
-    // TO CHECK IF 'THE_FILE' IS NOT 'undefined'
-    if (THE_FILE === undefined) {
-      throw new Error("There is no file.");
+// ONE ROUTE PER TARGET FORMAT. THE CONVERSION IS AWAITED SO A FAILURE (BAD INPUT,
+// MISSING FOLDER, FFMPEG ERROR) RETURNS 500 INSTEAD OF BECOMING AN UNHANDLED
+// PROMISE REJECTION THAT KILLS THE PROCESS.
+function convert(TO_WHAT: string): RequestHandler {
+  return async (rq: Request, rs: Response) => {
+    try {
+      const THE_FILE = rq.file;
+      if (THE_FILE === undefined) {
+        throw new Error("There is no file.");
+      }
+      console.log(THE_FILE.filename);
+      await fileConversionHandler(
+        THE_FILE,
+        path.join(PUBLIC_DIR, "./uploads", THE_FILE.filename),
+        TO_WHAT,
+        rs
+      );
+    } catch (err) {
+      console.log(err);
+      if (!rs.headersSent) {
+        rs.status(500).json({ error: "Conversion failed." });
+      }
     }
-    console.log(THE_FILE?.filename);
-    fileConversionHandler(
-      THE_FILE,
-      path.join(PUBLIC_DIR, "./uploads", THE_FILE.filename),
-      "aac",
-      rs
-    );
-  } catch (err) {
-    console.log(err);
-  }
-});
+  };
+}
 
-// MP3
-router.post("/mp3", M.single("FILE"), (rq: Request, rs: Response) => {
-  const THE_FILE = rq.file;
-  try {
-    // TO CHECK IF 'THE_FILE' IS NOT 'undefined'
-    if (THE_FILE === undefined) {
-      throw new Error("There is no file.");
-    }
-    console.log(THE_FILE?.filename);
-    fileConversionHandler(
-      THE_FILE,
-      path.join(PUBLIC_DIR, "./uploads", THE_FILE.filename),
-      "mp3",
-      rs
-    );
-  } catch (err) {
-    console.log(err);
-  }
-});
-
-// OGG
-router.post("/ogg", M.single("FILE"), (rq: Request, rs: Response) => {
-  const THE_FILE = rq.file;
-  try {
-    // TO CHECK IF 'THE_FILE' IS NOT 'undefined'
-    if (THE_FILE === undefined) {
-      throw new Error("There is no file.");
-    }
-    console.log(THE_FILE?.filename);
-    fileConversionHandler(
-      THE_FILE,
-      path.join(PUBLIC_DIR, "./uploads", THE_FILE.filename),
-      "ogg",
-      rs
-    );
-  } catch (err) {
-    console.log(err);
-  }
-});
-
-// WAV
-router.post("/wav", M.single("FILE"), (rq: Request, rs: Response) => {
-  const THE_FILE = rq.file;
-  try {
-    // TO CHECK IF 'THE_FILE' IS NOT 'undefined'
-    if (THE_FILE === undefined) {
-      throw new Error("There is no file.");
-    }
-    console.log(THE_FILE?.filename);
-    fileConversionHandler(
-      THE_FILE,
-      path.join(PUBLIC_DIR, "./uploads", THE_FILE.filename),
-      "wav",
-      rs
-    );
-  } catch (err) {
-    console.log(err);
-  }
-});
+router.post("/aac", M.single("FILE"), convert("aac"));
+router.post("/mp3", M.single("FILE"), convert("mp3"));
+router.post("/ogg", M.single("FILE"), convert("ogg"));
+router.post("/wav", M.single("FILE"), convert("wav"));
 
 export default router;

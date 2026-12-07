@@ -1,24 +1,39 @@
-# ABOUT THE PROJECT
+> 🌐 **العربية** — [اقرأ هذا الدليل بالعربية](README.ar.md)
 
-This project is a full-stack web application built to convert audio files. It utilizes React and bootstrap the for front-end and Nodejs for the back-end and Fluent-ffmpeg for file converting. TypeScript is used for type safety across both front-end and back-end
+# Audio Converter
 
-# Features
+A full-stack web app that converts audio files between **aac, mp3, ogg and wav**. It is bilingual (English and Arabic with RTL support), dark-themed and responsive.
 
-### Front-end
+- **Front-end:** React + TypeScript + Tailwind CSS
+- **Back-end:** Node.js + Express with `fluent-ffmpeg`
 
-- Made using `react` for building user interfaces and `bootstrap` for styling.
-- Responsive and simple design.
-- Implements file handling features:
-  - Allows file storage in a `State` after meeting specified conditions such as file size and format.
-  - Includes a file format check to detect if a file format is falsely represented as another format (e.g., `audio.txt` changed to `audio.mp3`) by checking it's file signature.
-  - Displays a popup modal in case of errors, indicating the nature of the `error`.
+![Empty state](images/en/1.png)
 
-### back-end
+## How it works
 
-- Made using `node` and `express`.
-- `fluent-ffmpeg` used for file conversion.
-- The processing of commands is handled by the `concurrently` npm package for cross-platform.
+1. Add a file — **drag & drop** or click to browse on desktop, **tap** on mobile.
+2. The file is validated **before anything is uploaded**:
+   - **Format** — only `aac`, `mp3`, `ogg` and `wav` are accepted.
+   - **Real audio** — the file's **signature (magic bytes)** is checked, so a renamed fake file (`audio.txt` renamed to `audio.mp3`) is rejected.
+   - **Size** — files larger than **10 MB** are rejected.
+3. Pick the target format. The option matching the current file is disabled.
+4. Click **Convert** and the converted file downloads automatically.
 
-# Usage
+![File selected and ready to convert](images/en/2.png)
 
-After cloning this repository run `npm install` in both folders, `audio_file_converter` , `backend`. After that run `npm run dev` in each directory.
+## Feedback and error handling
+
+- **Converting** — the button shows a spinner and an indeterminate progress bar.
+- **Success** — a green banner confirms the download started.
+- **Errors** — a popup explains the exact problem: unsupported format, not a real audio file, file too large, a failed conversion, or a server connection problem.
+
+![Error popup](images/en/3.png)
+
+## Usage
+
+Install dependencies and run each part in dev mode:
+
+```bash
+cd audio_file_converter && npm install && npm run dev
+cd backend && npm install && npm run dev
+```
